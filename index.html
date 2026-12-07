@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diario Emocional</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 20px; }
+    .caritas button { font-size: 48px; margin: 8px; border: none; background: none; cursor: pointer; }
+    .caritas button:hover { transform: scale(1.3); }
+    li { list-style: none; font-size: 24px; margin: 6px; }
+  </style>
+</head>
+<body>
+  <h1>¿Cómo te sientes hoy?</h1>
+  <div class="caritas">
+    <button onclick="guardar('😄','Feliz')">😄</button>
+    <button onclick="guardar('🙂','Bien')">🙂</button>
+    <button onclick="guardar('😐','Normal')">😐</button>
+    <button onclick="guardar('😢','Triste')">😢</button>
+    <button onclick="guardar('😡','Enojado')">😡</button>
+  </div>
+  <h2>Mi historial</h2>
+  <ul id="historial"></ul>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    // PEGA AQUÍ TU firebaseConfig
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "diarioemociones.firebaseapp.com",
+      databaseURL: "https://diarioemociones-default-rtdb.firebaseio.com",
+      projectId: "diarioemociones",
+      appId: "TU_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const animos = ref(db, "animos");
+
+    window.guardar = (carita, nombre) => {
+      push(animos, { carita, nombre, fecha: new Date().toLocaleString("es-PE") });
+    };
+
+    onValue(animos, (snap) => {
+      const lista = document.getElementById("historial");
+      lista.innerHTML = "";
+      snap.forEach((hijo) => {
+        const d = hijo.val();
+        lista.innerHTML = `<li>${d.carita} ${d.nombre} - ${d.fecha}</li>` + lista.innerHTML;
+      });
+    });
+  </script>
+</body>
+</html>
